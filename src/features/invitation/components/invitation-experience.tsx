@@ -19,9 +19,25 @@ interface InvitationExperienceProps {
 }
 
 export function InvitationExperience({ invitation }: InvitationExperienceProps) {
-  const { phase, isSealed, isRevealed, areRsvpActionsVisible, openEnvelope } = useInvitationFlow();
-  const { status: rsvpStatus, confirmPresence, deferConfirmation } = useRsvpResponse();
-  usePresenceConfirmationRedirect(rsvpStatus, areRsvpActionsVisible);
+  const shouldResumeRsvp =
+    invitation.guests.length > 1 &&
+    (invitation.rsvpStatus !== "pending" || invitation.guests.some((guest) => guest.isConfirmed));
+
+  const { phase, isSealed, isRevealed, areRsvpActionsVisible, openEnvelope } = useInvitationFlow({
+    shouldResumeRsvp,
+  });
+  const {
+    status: rsvpStatus,
+    selectedGuestIds,
+    hasJustConfirmed,
+    toggleGuest,
+    confirmPresence,
+    deferConfirmation,
+  } = useRsvpResponse({
+    guests: invitation.guests,
+    initialStatus: invitation.rsvpStatus,
+  });
+  usePresenceConfirmationRedirect(hasJustConfirmed, areRsvpActionsVisible);
   useRecordTourStep("invitationOpened", isRevealed);
   const { graduate } = invitation;
   const isEnvelopeOpening = !isSealed && !isRevealed;
@@ -76,6 +92,9 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
               invitation={invitation}
               areRsvpActionsVisible={areRsvpActionsVisible}
               rsvpStatus={rsvpStatus}
+              selectedGuestIds={selectedGuestIds}
+              hasJustConfirmed={hasJustConfirmed}
+              onToggleGuest={toggleGuest}
               onConfirmPresence={confirmPresence}
               onDeferConfirmation={deferConfirmation}
               className="z-20"

@@ -1,7 +1,12 @@
 "use client";
 
 import { Eye, EyeOff, Search, Trash2 } from "lucide-react";
-import { formatGreetingLine, type InvitationRecord } from "@/features/invitation/domain/invitation-record";
+import {
+  formatGreetingLine,
+  resolveConfirmedGuestNames,
+  resolvePartyNames,
+  type InvitationRecord,
+} from "@/features/invitation/domain/invitation-record";
 import { deleteInvitationAction } from "../../actions/invitation-admin-actions";
 import { formatAdminDate, formatAdminDateTime } from "../../domain/admin-formatters";
 import { buildInvitationLink } from "../../domain/invitation-share";
@@ -30,6 +35,8 @@ interface InvitationRowProps {
 
 function InvitationRow({ invitation, siteOrigin, graduateName, onRequestDelete }: InvitationRowProps) {
   const greetingLine = formatGreetingLine(invitation.greetingPrefix, invitation.greetingName);
+  const partyNames = resolvePartyNames(invitation);
+  const confirmedGuestNames = resolveConfirmedGuestNames(invitation);
   const hasOpened = invitation.openedAt !== null;
 
   return (
@@ -39,8 +46,18 @@ function InvitationRow({ invitation, siteOrigin, graduateName, onRequestDelete }
           <p className="font-serif text-lg text-forest">{greetingLine}</p>
           <StatusBadge {...RSVP_BADGES[invitation.rsvpStatus]} />
         </div>
-        {invitation.guestNames.length > 0 && (
-          <p className="mt-1 text-sm text-ink">{invitation.guestNames.join(" • ")}</p>
+        {partyNames.length > 0 && (
+          <p className="mt-1 text-sm text-ink">
+            {partyNames.map((guestName) => {
+              const isConfirmed = confirmedGuestNames.includes(guestName);
+              return (
+                <span key={guestName} className="mr-2 inline-flex items-center gap-1">
+                  <span className={isConfirmed ? "text-forest" : undefined}>{guestName}</span>
+                  {isConfirmed ? <span className="text-[0.65rem] uppercase tracking-[0.14em] text-gold">ok</span> : null}
+                </span>
+              );
+            })}
+          </p>
         )}
         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
           <span>Criado em {formatAdminDate(invitation.createdAt)}</span>
@@ -53,6 +70,11 @@ function InvitationRow({ invitation, siteOrigin, graduateName, onRequestDelete }
             {invitation.openedAt ? `Abriu em ${formatAdminDateTime(invitation.openedAt)}` : "Ainda não abriu"}
           </span>
           {invitation.respondedAt && <span>Respondeu em {formatAdminDateTime(invitation.respondedAt)}</span>}
+          {confirmedGuestNames.length > 0 && (
+            <span>
+              {confirmedGuestNames.length}/{partyNames.length} confirmados
+            </span>
+          )}
         </p>
       </div>
 

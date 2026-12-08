@@ -6,6 +6,7 @@ import { summarizeContributions, type GiftContributionRecord } from "@/features/
 import { formatCentsAsBrl } from "@/features/gifts/domain/money";
 import {
   formatGreetingLine,
+  resolveConfirmedGuestNames,
   summarizeRsvp,
   type InvitationRecord,
 } from "@/features/invitation/domain/invitation-record";
@@ -140,17 +141,23 @@ export function AdminOverview({ graduateName, invitations, contributions, active
             <EmptyState title="Nenhuma resposta ainda" description="Assim que alguém confirmar presença, aparece aqui." />
           ) : (
             <ul className="mt-3 divide-y divide-gold-soft/40 px-5 pb-3 sm:px-6">
-              {recentAnswers.map((invitation) => (
-                <li key={invitation.id} className="flex items-center justify-between gap-4 py-3.5">
-                  <div className="min-w-0">
-                    <p className="truncate font-serif text-[1.02rem] text-forest">
-                      {formatGreetingLine(invitation.greetingPrefix, invitation.greetingName)}
-                    </p>
-                    <p className="mt-0.5 text-xs text-ink-soft">{formatAdminDateTime(invitation.respondedAt)}</p>
-                  </div>
-                  <StatusBadge {...RSVP_BADGES[invitation.rsvpStatus]} />
-                </li>
-              ))}
+              {recentAnswers.map((invitation) => {
+                const confirmedGuestNames = resolveConfirmedGuestNames(invitation);
+                return (
+                  <li key={invitation.id} className="flex items-center justify-between gap-4 py-3.5">
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-[1.02rem] text-forest">
+                        {formatGreetingLine(invitation.greetingPrefix, invitation.greetingName)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-soft">
+                        {formatAdminDateTime(invitation.respondedAt)}
+                        {confirmedGuestNames.length > 0 ? ` • ${confirmedGuestNames.join(", ")}` : null}
+                      </p>
+                    </div>
+                    <StatusBadge {...RSVP_BADGES[invitation.rsvpStatus]} />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </AdminSurface>

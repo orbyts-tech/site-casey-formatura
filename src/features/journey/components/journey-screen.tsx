@@ -10,6 +10,7 @@ import { CelebrationDateBar } from "./celebration-date-bar";
 import { JourneyHero } from "./journey-hero";
 import { JourneyPhotoCarousel } from "./journey-photo-carousel";
 import { JourneyShortcuts } from "./journey-shortcuts";
+import { JourneyVideo } from "./journey-video";
 import { TourStepTracker } from "./tour-step-tracker";
 
 export function JourneyScreen() {
@@ -33,6 +34,8 @@ export function JourneyScreen() {
           </FadeIn>
 
           <JourneyPhotoCarousel photos={journeyPhotos} />
+
+          <JourneyVideo />
 
           <FadeIn shouldWaitForViewport>
             <JourneyShortcuts />

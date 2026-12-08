@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isValidInvitationToken } from "@/features/invitation/domain/invitation-record";
+import { isValidInvitationToken, shouldEnterGuestArea } from "@/features/invitation/domain/invitation-record";
 import { getInvitationRepository } from "@/features/invitation/infrastructure/invitation-repository-factory";
 import {
   GUEST_INVITATION_COOKIE,
@@ -9,19 +9,24 @@ import { ROUTES } from "@/lib/routes";
 
 export async function GET(request: NextRequest, context: RouteContext<"/c/[token]">) {
   const { token } = await context.params;
-  const response = NextResponse.redirect(new URL(ROUTES.invitation, request.url));
-  if (!isValidInvitationToken(token)) return response;
+  let destinationPath: string = ROUTES.invitation;
 
-  try {
-    const repository = getInvitationRepository();
-    const invitation = await repository.findByToken(token);
-    if (!invitation) return response;
+  if (isValidInvitationToken(token)) {
+    try {
+      const repository = getInvitationRepository();
+      const invitation = await repository.findByToken(token);
+      if (invitation) {
+        await repository.markOpened(invitation.id, new Date().toISOString());
+        destinationPath = shouldEnterGuestArea(invitation) ? ROUTES.home : ROUTES.invitation;
 
-    await repository.markOpened(invitation.id, new Date().toISOString());
-    response.cookies.set(GUEST_INVITATION_COOKIE, invitation.token, guestInvitationCookieOptions);
-  } catch (error) {
-    console.error("[convite] Falha ao abrir link do convite", error);
+        const response = NextResponse.redirect(new URL(destinationPath, request.url));
+        response.cookies.set(GUEST_INVITATION_COOKIE, invitation.token, guestInvitationCookieOptions);
+        return response;
+      }
+    } catch (error) {
+      console.error("[convite] Falha ao abrir link do convite", error);
+    }
   }
 
-  return response;
+  return NextResponse.redirect(new URL(destinationPath, request.url));
 }

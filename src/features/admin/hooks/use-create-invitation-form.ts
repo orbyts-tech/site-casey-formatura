@@ -11,26 +11,30 @@ export interface CreatedInvitationSummary extends CreatedInvitation {
   readonly greetingName: string;
 }
 
-const splitGuestNames = (guestNamesText: string): string[] =>
-  guestNamesText
+const splitCompanionNames = (companionNamesText: string): string[] =>
+  companionNamesText
     .split(/\r?\n/)
     .map((guestName) => guestName.trim())
     .filter((guestName) => guestName.length > 0);
 
 export function useCreateInvitationForm() {
   const [greetingPrefix, setGreetingPrefix] = useState<GreetingPrefix>("Querida");
-  const [greetingName, setGreetingName] = useState("");
-  const [guestNamesText, setGuestNamesText] = useState("");
+  const [primaryGuestName, setPrimaryGuestName] = useState("");
+  const [companionNamesText, setCompanionNamesText] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [createdInvitation, setCreatedInvitation] = useState<CreatedInvitationSummary | null>(null);
   const { isPending: isCreating, errorMessage, run: runCreateInvitation } = useAdminMutation(createInvitationAction);
 
-  const guestNames = splitGuestNames(guestNamesText);
+  const companionNames = splitCompanionNames(companionNamesText);
 
   const submitInvitation = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const trimmedGreetingName = greetingName.trim();
-    const result = await runCreateInvitation({ greetingPrefix, greetingName: trimmedGreetingName, guestNames });
+    const trimmedPrimaryGuestName = primaryGuestName.trim();
+    const result = await runCreateInvitation({
+      greetingPrefix,
+      primaryGuestName: trimmedPrimaryGuestName,
+      companionNames,
+    });
 
     if (!result.isSuccess) {
       setFieldErrors(result.fieldErrors ?? {});
@@ -38,9 +42,13 @@ export function useCreateInvitationForm() {
     }
 
     setFieldErrors({});
-    setCreatedInvitation({ ...result.data, greetingPrefix, greetingName: trimmedGreetingName });
-    setGreetingName("");
-    setGuestNamesText("");
+    setCreatedInvitation({
+      ...result.data,
+      greetingPrefix,
+      greetingName: trimmedPrimaryGuestName,
+    });
+    setPrimaryGuestName("");
+    setCompanionNamesText("");
   };
 
   const startAnotherInvitation = () => setCreatedInvitation(null);
@@ -48,11 +56,11 @@ export function useCreateInvitationForm() {
   return {
     greetingPrefix,
     setGreetingPrefix,
-    greetingName,
-    setGreetingName,
-    guestNamesText,
-    setGuestNamesText,
-    guestNames,
+    primaryGuestName,
+    setPrimaryGuestName,
+    companionNamesText,
+    setCompanionNamesText,
+    companionNames,
     fieldErrors,
     errorMessage,
     isCreating,

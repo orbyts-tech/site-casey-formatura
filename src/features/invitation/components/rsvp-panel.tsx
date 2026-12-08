@@ -3,11 +3,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CalendarClock, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { RsvpStatus } from "../domain/invitation";
+import type { Guest, RsvpStatus } from "../domain/invitation";
 import { ELEGANT_EASE } from "@/lib/motion";
 
 interface RsvpPanelProps {
   readonly status: RsvpStatus;
+  readonly guests: readonly Guest[];
+  readonly selectedGuestIds: ReadonlySet<string>;
+  readonly hasJustConfirmed: boolean;
+  readonly onToggleGuest: (guestId: string) => void;
   readonly onConfirmPresence: () => void;
   readonly onDeferConfirmation: () => void;
 }
@@ -15,15 +19,28 @@ interface RsvpPanelProps {
 const FEEDBACK_BY_STATUS: Record<Exclude<RsvpStatus, "pending">, { title: string; message: string }> = {
   confirmed: {
     title: "Presença confirmada!",
-    message: "Que alegria ter você comigo! Levando você para salvar a data…",
+    message: "Que alegria ter vocês comigo! Levando você para salvar a data…",
   },
   deferred: {
     title: "Tudo bem!",
-    message: "Você pode voltar a este convite e confirmar sua presença quando quiser.",
+    message: "Você pode marcar quem vem e confirmar quando quiser.",
   },
 };
 
-export function RsvpPanel({ status, onConfirmPresence, onDeferConfirmation }: RsvpPanelProps) {
+export function RsvpPanel({
+  status,
+  guests,
+  selectedGuestIds,
+  hasJustConfirmed,
+  onToggleGuest,
+  onConfirmPresence,
+  onDeferConfirmation,
+}: RsvpPanelProps) {
+  const hasGuestChoices = guests.length > 0;
+  const selectedCount = selectedGuestIds.size;
+  const canConfirm = !hasGuestChoices || selectedCount > 0;
+  const shouldShowForm = status === "pending" || status === "deferred" || (status === "confirmed" && hasGuestChoices && !hasJustConfirmed);
+
   return (
     <motion.section
       aria-live="polite"
@@ -37,7 +54,7 @@ export function RsvpPanel({ status, onConfirmPresence, onDeferConfirmation }: Rs
         <h2 className="mt-8 font-serif text-[1.55rem] text-forest sm:text-3xl">Você vem celebrar comigo?</h2>
 
         <AnimatePresence mode="wait">
-          {status === "pending" ? (
+          {shouldShowForm ? (
             <motion.div
               key="actions"
               initial={{ opacity: 0, y: 12 }}
@@ -45,18 +62,67 @@ export function RsvpPanel({ status, onConfirmPresence, onDeferConfirmation }: Rs
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.6, delay: 0.25, ease: ELEGANT_EASE }}
             >
-              <p className="mt-2 text-sm text-ink-soft">Sua resposta me ajuda a preparar tudo com carinho.</p>
+              {hasGuestChoices ? (
+                <fieldset className="mx-auto mt-5 max-w-sm text-left">
+                  <legend className="sr-only">Quem confirma presença</legend>
+                  <p className="text-center text-sm text-ink-soft">Marque quem vai estar comigo nesse dia.</p>
+                  <ul className="mt-4 flex flex-col gap-2.5">
+                    {guests.map((guest) => {
+                      const isSelected = selectedGuestIds.has(guest.id);
+                      return (
+                        <li key={guest.id}>
+                          <label
+                            className={`flex cursor-pointer items-center gap-3 rounded-md border px-3.5 py-3 transition-colors ${
+                              isSelected
+                                ? "border-forest/40 bg-sage/50"
+                                : "border-gold-soft/70 bg-paper hover:border-gold"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => onToggleGuest(guest.id)}
+                              className="size-4 accent-forest"
+                            />
+                            <span className="min-w-0 flex-1 font-serif text-base text-forest">{guest.fullName}</span>
+                            <span
+                              className={`text-[0.65rem] uppercase tracking-[0.16em] ${
+                                isSelected ? "text-gold" : "text-ink-soft/70"
+                              }`}
+                            >
+                              {isSelected ? "Confirmado" : "Pendente"}
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </fieldset>
+              ) : (
+                <p className="mt-2 text-sm text-ink-soft">Sua resposta me ajuda a preparar tudo com carinho.</p>
+              )}
+
+              {status === "deferred" && (
+                <p className="mt-4 text-sm text-ink-soft">{FEEDBACK_BY_STATUS.deferred.message}</p>
+              )}
+
               <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-                <Button onClick={onConfirmPresence} trailingIcon={<ArrowUpRight className="size-4" strokeWidth={1.5} />}>
-                  Confirmar Presença
-                </Button>
                 <Button
-                  variant="secondary"
-                  onClick={onDeferConfirmation}
-                  trailingIcon={<CalendarClock className="size-4" strokeWidth={1.5} />}
+                  onClick={onConfirmPresence}
+                  disabled={!canConfirm}
+                  trailingIcon={<ArrowUpRight className="size-4" strokeWidth={1.5} />}
                 >
-                  Confirmar presença depois
+                  {status === "confirmed" ? "Atualizar confirmação" : "Confirmar presença"}
                 </Button>
+                {status !== "confirmed" && (
+                  <Button
+                    variant="secondary"
+                    onClick={onDeferConfirmation}
+                    trailingIcon={<CalendarClock className="size-4" strokeWidth={1.5} />}
+                  >
+                    Confirmar presença depois
+                  </Button>
+                )}
               </div>
             </motion.div>
           ) : (

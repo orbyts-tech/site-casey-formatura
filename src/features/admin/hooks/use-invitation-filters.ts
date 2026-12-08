@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import {
   formatGreetingLine,
   INVITATION_RSVP_STATUSES,
+  resolvePartyNames,
   type InvitationRecord,
   type InvitationRsvpStatus,
 } from "@/features/invitation/domain/invitation-record";
@@ -21,7 +22,7 @@ const FILTER_LABELS: Readonly<Record<InvitationStatusFilter, string>> = {
 
 const buildSearchableText = (invitation: InvitationRecord): string =>
   normalizeForSearch(
-    [formatGreetingLine(invitation.greetingPrefix, invitation.greetingName), ...invitation.guestNames].join(" "),
+    [formatGreetingLine(invitation.greetingPrefix, invitation.greetingName), ...resolvePartyNames(invitation)].join(" "),
   );
 
 export function useInvitationFilters(invitations: readonly InvitationRecord[]) {

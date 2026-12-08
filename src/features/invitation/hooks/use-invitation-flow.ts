@@ -23,9 +23,13 @@ export interface InvitationFlow {
   readonly openEnvelope: () => void;
 }
 
-export function useInvitationFlow(): InvitationFlow {
-  const [phase, setPhase] = useState<InvitationPhase>("sealed");
-  const [areRsvpActionsVisible, setAreRsvpActionsVisible] = useState(false);
+interface UseInvitationFlowOptions {
+  readonly shouldResumeRsvp?: boolean;
+}
+
+export function useInvitationFlow({ shouldResumeRsvp = false }: UseInvitationFlowOptions = {}): InvitationFlow {
+  const [phase, setPhase] = useState<InvitationPhase>(shouldResumeRsvp ? "revealed" : "sealed");
+  const [areRsvpActionsVisible, setAreRsvpActionsVisible] = useState(shouldResumeRsvp);
 
   const openEnvelope = useCallback(() => {
     setPhase((currentPhase) => (currentPhase === "sealed" ? "unsealing" : currentPhase));
@@ -40,11 +44,11 @@ export function useInvitationFlow(): InvitationFlow {
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== "revealed") return;
+    if (phase !== "revealed" || shouldResumeRsvp) return;
 
     const timeoutId = window.setTimeout(() => setAreRsvpActionsVisible(true), RSVP_ACTIONS_DELAY_MS);
     return () => window.clearTimeout(timeoutId);
-  }, [phase]);
+  }, [phase, shouldResumeRsvp]);
 
   return {
     phase,

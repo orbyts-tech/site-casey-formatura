@@ -52,7 +52,7 @@ function CreatedInvitationCard({ createdInvitation, siteOrigin, graduateName, on
           onFocus={(event) => event.currentTarget.select()}
           className="mt-1.5 w-full rounded-md border border-gold-soft bg-ivory px-4 py-3 font-mono text-sm text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15"
         />
-        <p className="mt-1.5 text-xs text-ink-soft">Quem abrir este link verá o convite com o nome personalizado.</p>
+        <p className="mt-1.5 text-xs text-ink-soft">Quem abrir este link verá o convite personalizado e poderá confirmar cada presença.</p>
       </div>
 
       <InvitationShareButtons greetingLine={greetingLine} invitationLink={invitationLink} graduateName={graduateName} />
@@ -73,11 +73,11 @@ export function InvitationCreatePanel({ siteOrigin, graduateName }: InvitationCr
   const {
     greetingPrefix,
     setGreetingPrefix,
-    greetingName,
-    setGreetingName,
-    guestNamesText,
-    setGuestNamesText,
-    guestNames,
+    primaryGuestName,
+    setPrimaryGuestName,
+    companionNamesText,
+    setCompanionNamesText,
+    companionNames,
     fieldErrors,
     errorMessage,
     isCreating,
@@ -86,7 +86,8 @@ export function InvitationCreatePanel({ siteOrigin, graduateName }: InvitationCr
     startAnotherInvitation,
   } = useCreateInvitationForm();
 
-  const previewName = greetingName.trim() || "Nome da pessoa";
+  const previewName = primaryGuestName.trim() || "Nome da pessoa";
+  const maxCompanions = MAX_GUESTS_PER_INVITATION - 1;
 
   return (
     <AdminSurface className="p-5 sm:p-6">
@@ -132,24 +133,25 @@ export function InvitationCreatePanel({ siteOrigin, graduateName }: InvitationCr
           </fieldset>
 
           <TextInput
-            id="invitation-greeting-name"
-            label="Nome no convite"
-            placeholder="Ex.: Ana, Tia Marta, Família Souza"
-            value={greetingName}
-            onChange={(event) => setGreetingName(event.target.value)}
-            maxLength={80}
-            errorMessage={fieldErrors.greetingName}
+            id="invitation-primary-guest-name"
+            label="Nome principal"
+            placeholder="Ex.: Ana Souza"
+            value={primaryGuestName}
+            onChange={(event) => setPrimaryGuestName(event.target.value)}
+            maxLength={60}
+            hint="Quem recebe o link e aparece na saudação do convite."
+            errorMessage={fieldErrors.primaryGuestName}
             required
           />
 
           <TextArea
-            id="invitation-guest-names"
-            label="Convidados (opcional)"
-            placeholder={"Um nome por linha\nEx.: Ana Souza\nPedro Souza"}
-            value={guestNamesText}
-            onChange={(event) => setGuestNamesText(event.target.value)}
-            hint={`${guestNames.length}/${MAX_GUESTS_PER_INVITATION} • aparecem no convite e ajudam a contar as presenças.`}
-            errorMessage={fieldErrors.guestNames}
+            id="invitation-companion-names"
+            label="Outras pessoas neste convite"
+            placeholder={"Um nome por linha\nEx.: Pedro Souza\nMaria Souza"}
+            value={companionNamesText}
+            onChange={(event) => setCompanionNamesText(event.target.value)}
+            hint={`${companionNames.length}/${maxCompanions} • entram no convite e podem ser confirmadas uma a uma.`}
+            errorMessage={fieldErrors.companionNames}
             rows={3}
           />
 

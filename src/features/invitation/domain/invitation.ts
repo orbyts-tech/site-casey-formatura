@@ -3,6 +3,7 @@ import type { Graduate, GraduationEvent } from "@/features/graduation/domain/gra
 export interface Guest {
   readonly id: string;
   readonly fullName: string;
+  readonly isConfirmed: boolean;
 }
 
 export interface Invitation {
@@ -11,6 +12,7 @@ export interface Invitation {
   readonly guests: readonly Guest[];
   readonly graduate: Graduate;
   readonly event: GraduationEvent;
+  readonly rsvpStatus: RsvpStatus;
 }
 
 export type InvitationPhase = "sealed" | "unsealing" | "letterRising" | "revealed";

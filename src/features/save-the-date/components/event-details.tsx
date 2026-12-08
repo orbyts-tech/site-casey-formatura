@@ -26,18 +26,20 @@ export function EventDetails({ details }: EventDetailsProps) {
         Cada detalhe do nosso encontro
       </h2>
 
-      <dl className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-gold-soft/70">
+      <dl className="mx-auto mt-8 grid max-w-3xl gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-gold-soft/70">
         {detailItems.map(({ label, value, Icon }) => (
-          <div key={label} className="flex flex-col items-center px-2 py-1 sm:px-6">
+          <div key={label} className="flex flex-col items-center px-2 py-1 sm:px-5">
             <Icon className="size-7 text-gold sm:size-8" strokeWidth={1.2} />
             <dt className="mt-3 font-serif text-lg text-forest sm:text-xl">{label}</dt>
-            <dd className="mt-0.5 text-sm text-ink-soft sm:text-base">{value}</dd>
+            <dd className="mt-0.5 max-w-[16rem] text-pretty text-sm leading-snug text-ink-soft sm:text-base">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
 
       <p className="mx-auto mt-7 max-w-md text-sm text-ink-soft">
-        Assim que tudo estiver definido, as novidades aparecem aqui para você.
+        Guarde a data e venha celebrar comigo.
       </p>
     </section>
   );

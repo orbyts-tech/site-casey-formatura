@@ -7,19 +7,25 @@ import { respondToInvitation } from "../application/respond-to-invitation";
 import { getInvitationRepository } from "../infrastructure/invitation-repository-factory";
 import { getCurrentInvitationRecord } from "../server/guest-invitation-session";
 
-const rsvpAnswerSchema = z.enum(["confirmed", "deferred"]);
+const rsvpRequestSchema = z.discriminatedUnion("answer", [
+  z.object({ answer: z.literal("deferred") }),
+  z.object({
+    answer: z.literal("confirmed"),
+    confirmedGuestNames: z.array(z.string().trim().min(1).max(60)).max(12),
+  }),
+]);
 
-export async function respondToInvitationAction(answer: unknown): Promise<{ readonly isRecorded: boolean }> {
-  const parsedAnswer = rsvpAnswerSchema.safeParse(answer);
-  if (!parsedAnswer.success) return { isRecorded: false };
+export async function respondToInvitationAction(input: unknown): Promise<{ readonly isRecorded: boolean }> {
+  const parsedRequest = rsvpRequestSchema.safeParse(input);
+  if (!parsedRequest.success) return { isRecorded: false };
 
   const invitation = await getCurrentInvitationRecord();
   if (!invitation) return { isRecorded: false };
   if (!(await isWithinRateLimit(RATE_LIMIT_POLICIES.rsvpAnswer, await getClientIp()))) return { isRecorded: false };
 
   try {
-    await respondToInvitation(invitation, parsedAnswer.data, getInvitationRepository());
-    return { isRecorded: true };
+    const isRecorded = await respondToInvitation(invitation, parsedRequest.data, getInvitationRepository());
+    return { isRecorded };
   } catch (error) {
     console.error("[convite] Falha ao registrar resposta", error);
     return { isRecorded: false };

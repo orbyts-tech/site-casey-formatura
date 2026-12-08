@@ -25,15 +25,10 @@ const personNameSchema = plainTextSchema({
 
 const createInvitationSchema = z.object({
   greetingPrefix: z.enum(GREETING_PREFIXES, "Escolha uma saudação."),
-  greetingName: plainTextSchema({
-    minLength: 2,
-    maxLength: 80,
-    minLengthMessage: "Informe como a pessoa será chamada no convite.",
-    maxLengthMessage: "Use no máximo 80 caracteres.",
-  }),
-  guestNames: z
+  primaryGuestName: personNameSchema,
+  companionNames: z
     .array(personNameSchema)
-    .max(MAX_GUESTS_PER_INVITATION, `Até ${MAX_GUESTS_PER_INVITATION} convidados por convite.`),
+    .max(MAX_GUESTS_PER_INVITATION - 1, `Até ${MAX_GUESTS_PER_INVITATION - 1} outras pessoas por convite.`),
 });
 
 const invitationIdSchema = z.uuid();

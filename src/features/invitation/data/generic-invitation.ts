@@ -7,4 +7,5 @@ export const genericInvitation: Invitation = {
   guests: [],
   graduate,
   event: graduationEvent,
+  rsvpStatus: "pending",
 };

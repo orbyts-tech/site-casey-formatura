@@ -14,6 +14,7 @@ export interface InvitationRecord {
   readonly greetingPrefix: GreetingPrefix;
   readonly greetingName: string;
   readonly guestNames: readonly string[];
+  readonly confirmedGuestNames: readonly string[];
   readonly rsvpStatus: InvitationRsvpStatus;
   readonly respondedAt: string | null;
   readonly openedAt: string | null;
@@ -28,12 +29,18 @@ export interface NewInvitationRecord {
   readonly guestNames: readonly string[];
 }
 
+export interface InvitationRsvpUpdate {
+  readonly status: InvitationRsvpAnswer;
+  readonly confirmedGuestNames: readonly string[];
+  readonly respondedAt: string;
+}
+
 export interface InvitationRepository {
   create(invitation: NewInvitationRecord): Promise<InvitationRecord>;
   listAll(): Promise<readonly InvitationRecord[]>;
   findByToken(token: string): Promise<InvitationRecord | null>;
   findById(id: string): Promise<InvitationRecord | null>;
-  updateRsvpStatus(id: string, status: InvitationRsvpAnswer, respondedAt: string): Promise<void>;
+  updateRsvpResponse(id: string, update: InvitationRsvpUpdate): Promise<void>;
   markOpened(id: string, openedAt: string): Promise<void>;
   delete(id: string): Promise<void>;
 }
@@ -46,14 +53,32 @@ export function isValidInvitationToken(token: string): boolean {
   return INVITATION_TOKEN_PATTERN.test(token);
 }
 
+/** Everyone who can be marked on this invitation (primary + companions). */
+export function resolvePartyNames(invitation: Pick<InvitationRecord, "guestNames" | "greetingName">): readonly string[] {
+  return invitation.guestNames.length > 0 ? invitation.guestNames : [invitation.greetingName];
+}
+
+export function resolveConfirmedGuestNames(invitation: InvitationRecord): readonly string[] {
+  if (invitation.rsvpStatus !== "confirmed") return [];
+  if (invitation.confirmedGuestNames.length > 0) return invitation.confirmedGuestNames;
+  return resolvePartyNames(invitation);
+}
+
+/** Single-guest invites skip the ceremony after confirmation and open the guest area. */
+export function shouldEnterGuestArea(invitation: InvitationRecord): boolean {
+  const partyNames = resolvePartyNames(invitation);
+  if (partyNames.length !== 1) return false;
+  return resolveConfirmedGuestNames(invitation).length === 1;
+}
+
 // "Confirmar depois" must never undo a confirmation the guest already gave.
-export function resolveNextRsvpStatus(
+export function canApplyRsvpAnswer(
   currentStatus: InvitationRsvpStatus,
   answer: InvitationRsvpAnswer,
-): InvitationRsvpAnswer | null {
-  if (currentStatus === answer) return null;
-  if (currentStatus === "confirmed" && answer === "deferred") return null;
-  return answer;
+): boolean {
+  if (currentStatus === "confirmed" && answer === "deferred") return false;
+  if (currentStatus === "deferred" && answer === "deferred") return false;
+  return true;
 }
 
 export interface RsvpSummary {
@@ -74,9 +99,10 @@ export function summarizeRsvp(invitations: readonly InvitationRecord[]): RsvpSum
     confirmedInvitations: countByStatus("confirmed"),
     deferredInvitations: countByStatus("deferred"),
     pendingInvitations: countByStatus("pending"),
-    confirmedGuests: invitations
-      .filter((invitation) => invitation.rsvpStatus === "confirmed")
-      .reduce((total, invitation) => total + Math.max(invitation.guestNames.length, 1), 0),
+    confirmedGuests: invitations.reduce(
+      (total, invitation) => total + resolveConfirmedGuestNames(invitation).length,
+      0,
+    ),
     openedInvitations: invitations.filter((invitation) => invitation.openedAt !== null).length,
   };
 }

@@ -14,6 +14,9 @@ interface InvitationCardProps {
   readonly invitation: Invitation;
   readonly areRsvpActionsVisible: boolean;
   readonly rsvpStatus: RsvpStatus;
+  readonly selectedGuestIds: ReadonlySet<string>;
+  readonly hasJustConfirmed: boolean;
+  readonly onToggleGuest: (guestId: string) => void;
   readonly onConfirmPresence: () => void;
   readonly onDeferConfirmation: () => void;
   readonly className?: string;
@@ -33,6 +36,9 @@ export function InvitationCard({
   invitation,
   areRsvpActionsVisible,
   rsvpStatus,
+  selectedGuestIds,
+  hasJustConfirmed,
+  onToggleGuest,
   onConfirmPresence,
   onDeferConfirmation,
   className = "",
@@ -93,7 +99,14 @@ export function InvitationCard({
           <time dateTime={event.isoDate} className="mt-1 font-serif text-[1.65rem] text-forest sm:text-4xl 2xl:text-[2.6rem]">
             {event.dateLabel}
           </time>
-          <p className="mt-2 text-sm text-ink-soft">{event.scheduleNote}</p>
+          <p className="mt-2 text-sm text-ink-soft sm:text-base">
+            {event.details.time}
+            {event.details.time && event.details.location ? " · " : null}
+            {event.details.location ?? event.scheduleNote}
+          </p>
+          {event.details.dressCode ? (
+            <p className="mt-1 text-sm text-ink-soft">Traje: {event.details.dressCode}</p>
+          ) : null}
         </motion.div>
 
         <motion.div variants={ITEM_VARIANTS} className="relative mt-8 flex flex-col items-center">
@@ -105,7 +118,7 @@ export function InvitationCard({
           </p>
         </motion.div>
 
-        {guests.length > 0 && (
+        {guests.length > 1 && (
           <motion.div
             variants={ITEM_VARIANTS}
             className="-mx-5 mt-6 flex items-center justify-center gap-2.5 bg-sage/60 px-4 py-3 text-center text-sm text-ink sm:-mx-8 2xl:-mx-11 2xl:py-4"
@@ -121,6 +134,10 @@ export function InvitationCard({
           {areRsvpActionsVisible && (
             <RsvpPanel
               status={rsvpStatus}
+              guests={guests}
+              selectedGuestIds={selectedGuestIds}
+              hasJustConfirmed={hasJustConfirmed}
+              onToggleGuest={onToggleGuest}
               onConfirmPresence={onConfirmPresence}
               onDeferConfirmation={onDeferConfirmation}
             />

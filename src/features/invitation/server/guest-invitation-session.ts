@@ -5,7 +5,13 @@ import { graduate, graduationEvent } from "@/features/graduation/data/graduation
 import { isProductionEnvironment } from "@/infrastructure/server-config";
 import { genericInvitation } from "../data/generic-invitation";
 import type { Invitation } from "../domain/invitation";
-import { formatGreetingLine, isValidInvitationToken, type InvitationRecord } from "../domain/invitation-record";
+import {
+  formatGreetingLine,
+  isValidInvitationToken,
+  resolveConfirmedGuestNames,
+  resolvePartyNames,
+  type InvitationRecord,
+} from "../domain/invitation-record";
 import { getInvitationRepository } from "../infrastructure/invitation-repository-factory";
 
 export const GUEST_INVITATION_COOKIE = "casey_convite";
@@ -39,12 +45,19 @@ export const getCurrentInvitationRecord = cache(async (): Promise<InvitationReco
 export function toGuestInvitation(record: InvitationRecord | null): Invitation {
   if (!record) return genericInvitation;
 
+  const confirmedGuestNameSet = new Set(resolveConfirmedGuestNames(record));
+
   return {
     id: record.id,
     greetingLine: formatGreetingLine(record.greetingPrefix, record.greetingName),
-    guests: record.guestNames.map((fullName, index) => ({ id: `${record.id}-${index}`, fullName })),
+    guests: resolvePartyNames(record).map((fullName, index) => ({
+      id: `${record.id}-${index}`,
+      fullName,
+      isConfirmed: confirmedGuestNameSet.has(fullName),
+    })),
     graduate,
     event: graduationEvent,
+    rsvpStatus: record.rsvpStatus,
   };
 }
 

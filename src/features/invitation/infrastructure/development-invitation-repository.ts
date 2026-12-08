@@ -6,16 +6,24 @@ import {
 import type {
   InvitationRecord,
   InvitationRepository,
-  InvitationRsvpAnswer,
+  InvitationRsvpUpdate,
   NewInvitationRecord,
 } from "../domain/invitation-record";
 
 const COLLECTION_NAME = "invitations";
 
+function withConfirmedGuestNames(invitation: InvitationRecord): InvitationRecord {
+  return {
+    ...invitation,
+    confirmedGuestNames: invitation.confirmedGuestNames ?? [],
+  };
+}
+
 export class DevelopmentInvitationRepository implements InvitationRepository {
   async create(invitation: NewInvitationRecord): Promise<InvitationRecord> {
     const createdInvitation: InvitationRecord = {
       ...invitation,
+      confirmedGuestNames: [],
       rsvpStatus: "pending",
       respondedAt: null,
       openedAt: null,
@@ -30,23 +38,34 @@ export class DevelopmentInvitationRepository implements InvitationRepository {
 
   async listAll(): Promise<readonly InvitationRecord[]> {
     const invitations = await readDevelopmentCollection<InvitationRecord>(COLLECTION_NAME);
-    return [...invitations].sort((first, second) => second.createdAt.localeCompare(first.createdAt));
+    return invitations
+      .map(withConfirmedGuestNames)
+      .toSorted((first, second) => second.createdAt.localeCompare(first.createdAt));
   }
 
   async findByToken(token: string): Promise<InvitationRecord | null> {
     const invitations = await readDevelopmentCollection<InvitationRecord>(COLLECTION_NAME);
-    return invitations.find((invitation) => invitation.token === token) ?? null;
+    const invitation = invitations.find((item) => item.token === token);
+    return invitation ? withConfirmedGuestNames(invitation) : null;
   }
 
   async findById(id: string): Promise<InvitationRecord | null> {
     const invitations = await readDevelopmentCollection<InvitationRecord>(COLLECTION_NAME);
-    return invitations.find((invitation) => invitation.id === id) ?? null;
+    const invitation = invitations.find((item) => item.id === id);
+    return invitation ? withConfirmedGuestNames(invitation) : null;
   }
 
-  async updateRsvpStatus(id: string, status: InvitationRsvpAnswer, respondedAt: string): Promise<void> {
+  async updateRsvpResponse(id: string, update: InvitationRsvpUpdate): Promise<void> {
     await updateDevelopmentCollection<InvitationRecord>(COLLECTION_NAME, (invitations) =>
       invitations.map((invitation) =>
-        invitation.id === id ? { ...invitation, rsvpStatus: status, respondedAt } : invitation,
+        invitation.id === id
+          ? {
+              ...invitation,
+              rsvpStatus: update.status,
+              confirmedGuestNames: update.confirmedGuestNames,
+              respondedAt: update.respondedAt,
+            }
+          : invitation,
       ),
     );
   }

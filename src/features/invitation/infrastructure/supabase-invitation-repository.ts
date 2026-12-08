@@ -6,12 +6,13 @@ import {
   INVITATION_RSVP_STATUSES,
   type InvitationRecord,
   type InvitationRepository,
-  type InvitationRsvpAnswer,
+  type InvitationRsvpUpdate,
   type NewInvitationRecord,
 } from "../domain/invitation-record";
 
 const INVITATIONS_TABLE = "invitations";
-const INVITATION_COLUMNS = "id, token, greeting_prefix, greeting_name, guest_names, rsvp_status, responded_at, opened_at, created_at";
+const INVITATION_COLUMNS =
+  "id, token, greeting_prefix, greeting_name, guest_names, confirmed_guest_names, rsvp_status, responded_at, opened_at, created_at";
 
 const invitationRowSchema = z
   .object({
@@ -20,6 +21,7 @@ const invitationRowSchema = z
     greeting_prefix: z.enum(GREETING_PREFIXES),
     greeting_name: z.string(),
     guest_names: z.array(z.string()),
+    confirmed_guest_names: z.array(z.string()).default([]),
     rsvp_status: z.enum(INVITATION_RSVP_STATUSES),
     responded_at: z.string().nullable(),
     opened_at: z.string().nullable(),
@@ -32,6 +34,7 @@ const invitationRowSchema = z
       greetingPrefix: row.greeting_prefix,
       greetingName: row.greeting_name,
       guestNames: row.guest_names,
+      confirmedGuestNames: row.confirmed_guest_names,
       rsvpStatus: row.rsvp_status,
       respondedAt: row.responded_at,
       openedAt: row.opened_at,
@@ -87,10 +90,14 @@ export class SupabaseInvitationRepository implements InvitationRepository {
     return data ? invitationRowSchema.parse(data) : null;
   }
 
-  async updateRsvpStatus(id: string, status: InvitationRsvpAnswer, respondedAt: string): Promise<void> {
+  async updateRsvpResponse(id: string, update: InvitationRsvpUpdate): Promise<void> {
     const { error } = await this.client
       .from(INVITATIONS_TABLE)
-      .update({ rsvp_status: status, responded_at: respondedAt })
+      .update({
+        rsvp_status: update.status,
+        confirmed_guest_names: update.confirmedGuestNames,
+        responded_at: update.respondedAt,
+      })
       .eq("id", id);
 
     assertNoSupabaseError(error, "Falha ao registrar resposta do convite");
