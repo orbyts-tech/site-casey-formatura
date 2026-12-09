@@ -11,6 +11,7 @@ import type { Invitation } from "../domain/invitation";
 import { useInvitationFlow } from "../hooks/use-invitation-flow";
 import { usePresenceConfirmationRedirect } from "../hooks/use-presence-confirmation-redirect";
 import { useRsvpResponse } from "../hooks/use-rsvp-response";
+import { useScrollToRsvp } from "../hooks/use-scroll-to-rsvp";
 import { Envelope } from "./envelope";
 import { InvitationCard } from "./invitation-card";
 
@@ -23,13 +24,14 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
     invitation.guests.length > 1 &&
     (invitation.rsvpStatus !== "pending" || invitation.guests.some((guest) => guest.isConfirmed));
 
-  const { phase, isSealed, isRevealed, areRsvpActionsVisible, openEnvelope } = useInvitationFlow({
+  const { phase, isSealed, isRevealed, openEnvelope } = useInvitationFlow({
     shouldResumeRsvp,
   });
   const {
     status: rsvpStatus,
     selectedGuestIds,
     hasJustConfirmed,
+    hasJustDeferred,
     toggleGuest,
     confirmPresence,
     deferConfirmation,
@@ -37,7 +39,8 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
     guests: invitation.guests,
     initialStatus: invitation.rsvpStatus,
   });
-  usePresenceConfirmationRedirect(hasJustConfirmed, areRsvpActionsVisible);
+  usePresenceConfirmationRedirect(hasJustConfirmed, isRevealed);
+  useScrollToRsvp(isRevealed && !shouldResumeRsvp);
   useRecordTourStep("invitationOpened", isRevealed);
   const { graduate } = invitation;
   const isEnvelopeOpening = !isSealed && !isRevealed;
@@ -90,10 +93,11 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
           {isRevealed && (
             <InvitationCard
               invitation={invitation}
-              areRsvpActionsVisible={areRsvpActionsVisible}
+              areRsvpActionsVisible
               rsvpStatus={rsvpStatus}
               selectedGuestIds={selectedGuestIds}
               hasJustConfirmed={hasJustConfirmed}
+              hasJustDeferred={hasJustDeferred}
               onToggleGuest={toggleGuest}
               onConfirmPresence={confirmPresence}
               onDeferConfirmation={deferConfirmation}

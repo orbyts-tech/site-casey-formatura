@@ -16,6 +16,7 @@ interface InvitationCardProps {
   readonly rsvpStatus: RsvpStatus;
   readonly selectedGuestIds: ReadonlySet<string>;
   readonly hasJustConfirmed: boolean;
+  readonly hasJustDeferred: boolean;
   readonly onToggleGuest: (guestId: string) => void;
   readonly onConfirmPresence: () => void;
   readonly onDeferConfirmation: () => void;
@@ -38,6 +39,7 @@ export function InvitationCard({
   rsvpStatus,
   selectedGuestIds,
   hasJustConfirmed,
+  hasJustDeferred,
   onToggleGuest,
   onConfirmPresence,
   onDeferConfirmation,
@@ -99,14 +101,31 @@ export function InvitationCard({
           <time dateTime={event.isoDate} className="mt-1 font-serif text-[1.65rem] text-forest sm:text-4xl 2xl:text-[2.6rem]">
             {event.dateLabel}
           </time>
-          <p className="mt-2 text-sm text-ink-soft sm:text-base">
-            {event.details.time}
-            {event.details.time && event.details.location ? " · " : null}
-            {event.details.location ?? event.scheduleNote}
-          </p>
-          {event.details.dressCode ? (
-            <p className="mt-1 text-sm text-ink-soft">Traje: {event.details.dressCode}</p>
-          ) : null}
+
+          {(event.details.time || event.details.location || event.details.dressCode) ? (
+            <dl className="mt-5 w-full max-w-sm space-y-2 text-left text-sm sm:max-w-md sm:text-base">
+              {event.details.time ? (
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-serif text-forest">Horário:</dt>
+                  <dd className="text-ink-soft">{event.details.time}</dd>
+                </div>
+              ) : null}
+              {event.details.location ? (
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-serif text-forest">Local:</dt>
+                  <dd className="text-pretty leading-snug text-ink-soft">{event.details.location}</dd>
+                </div>
+              ) : null}
+              {event.details.dressCode ? (
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-serif text-forest">Traje:</dt>
+                  <dd className="text-ink-soft">{event.details.dressCode}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : (
+            <p className="mt-2 text-sm text-ink-soft sm:text-base">{event.scheduleNote}</p>
+          )}
         </motion.div>
 
         <motion.div variants={ITEM_VARIANTS} className="relative mt-8 flex flex-col items-center">
@@ -137,6 +156,7 @@ export function InvitationCard({
               guests={guests}
               selectedGuestIds={selectedGuestIds}
               hasJustConfirmed={hasJustConfirmed}
+              hasJustDeferred={hasJustDeferred}
               onToggleGuest={onToggleGuest}
               onConfirmPresence={onConfirmPresence}
               onDeferConfirmation={onDeferConfirmation}

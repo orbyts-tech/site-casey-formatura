@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { InvitationPhase } from "../domain/invitation";
 
-export const RSVP_ACTIONS_DELAY_MS = 10_000;
-
 interface PhaseTransition {
   readonly nextPhase: InvitationPhase;
   readonly afterMs: number;
@@ -19,7 +17,6 @@ export interface InvitationFlow {
   readonly phase: InvitationPhase;
   readonly isSealed: boolean;
   readonly isRevealed: boolean;
-  readonly areRsvpActionsVisible: boolean;
   readonly openEnvelope: () => void;
 }
 
@@ -29,7 +26,6 @@ interface UseInvitationFlowOptions {
 
 export function useInvitationFlow({ shouldResumeRsvp = false }: UseInvitationFlowOptions = {}): InvitationFlow {
   const [phase, setPhase] = useState<InvitationPhase>(shouldResumeRsvp ? "revealed" : "sealed");
-  const [areRsvpActionsVisible, setAreRsvpActionsVisible] = useState(shouldResumeRsvp);
 
   const openEnvelope = useCallback(() => {
     setPhase((currentPhase) => (currentPhase === "sealed" ? "unsealing" : currentPhase));
@@ -43,18 +39,10 @@ export function useInvitationFlow({ shouldResumeRsvp = false }: UseInvitationFlo
     return () => window.clearTimeout(timeoutId);
   }, [phase]);
 
-  useEffect(() => {
-    if (phase !== "revealed" || shouldResumeRsvp) return;
-
-    const timeoutId = window.setTimeout(() => setAreRsvpActionsVisible(true), RSVP_ACTIONS_DELAY_MS);
-    return () => window.clearTimeout(timeoutId);
-  }, [phase, shouldResumeRsvp]);
-
   return {
     phase,
     isSealed: phase === "sealed",
     isRevealed: phase === "revealed",
-    areRsvpActionsVisible,
     openEnvelope,
   };
 }
