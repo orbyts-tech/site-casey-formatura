@@ -23,7 +23,7 @@ interface RsvpPanelProps {
 const FEEDBACK_BY_STATUS: Record<Exclude<RsvpStatus, "pending">, { title: string; message: string }> = {
   confirmed: {
     title: "Presença confirmada!",
-    message: "Que alegria ter vocês comigo! Levando você para salvar a data…",
+    message: "Que alegria ter vocês comigo! Levando você para conhecer a jornada…",
   },
   deferred: {
     title: "Tudo bem!",

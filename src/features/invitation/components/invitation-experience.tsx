@@ -41,7 +41,7 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
     guests: invitation.guests,
     initialStatus: invitation.rsvpStatus,
   });
-  usePresenceConfirmationRedirect(hasJustConfirmed, isRevealed);
+  usePresenceConfirmationRedirect(hasJustConfirmed || hasJustDeferred || hasJustDeclined, isRevealed);
   useScrollToRsvp(isRevealed && !shouldResumeRsvp);
   useRecordTourStep("invitationOpened", isRevealed);
   const { graduate } = invitation;

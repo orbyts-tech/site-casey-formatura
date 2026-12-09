@@ -2,29 +2,28 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PRESENCE_CONFIRMED_QUERY, ROUTES } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 
-const CONFIRMATION_FEEDBACK_DURATION_MS = 1_600;
-const SAVE_THE_DATE_AFTER_CONFIRMATION_HREF = `${ROUTES.saveTheDate}?${PRESENCE_CONFIRMED_QUERY.key}=${PRESENCE_CONFIRMED_QUERY.value}`;
+const RESPONSE_FEEDBACK_DURATION_MS = 1_600;
 
 export function usePresenceConfirmationRedirect(
-  hasJustConfirmed: boolean,
+  hasResponded: boolean,
   shouldPrefetch: boolean,
 ): void {
   const router = useRouter();
 
   useEffect(() => {
     if (!shouldPrefetch) return;
-    router.prefetch(SAVE_THE_DATE_AFTER_CONFIRMATION_HREF);
+    router.prefetch(ROUTES.journey);
   }, [router, shouldPrefetch]);
 
   useEffect(() => {
-    if (!hasJustConfirmed) return;
+    if (!hasResponded) return;
 
     const timeoutId = window.setTimeout(
-      () => router.push(SAVE_THE_DATE_AFTER_CONFIRMATION_HREF),
-      CONFIRMATION_FEEDBACK_DURATION_MS,
+      () => router.push(ROUTES.journey),
+      RESPONSE_FEEDBACK_DURATION_MS,
     );
     return () => window.clearTimeout(timeoutId);
-  }, [router, hasJustConfirmed]);
+  }, [router, hasResponded]);
 }
