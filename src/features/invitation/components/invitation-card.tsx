@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { Heart, Users } from "lucide-react";
+import { Clock, Heart, MapPin, Users } from "lucide-react";
 import { formatGuestList, type Invitation, type RsvpStatus } from "../domain/invitation";
 import { BotanicalSprig } from "@/components/brand/botanical-sprig";
 import { WaxSeal } from "@/components/brand/wax-seal";
+import { HangerIcon } from "@/features/save-the-date/components/hanger-icon";
 import { ELEGANT_EASE } from "@/lib/motion";
 import { INVITATION_LAYOUT_ID, LETTER_TO_CARD_TRANSITION } from "./motion-tokens";
 import { RsvpPanel } from "./rsvp-panel";
@@ -103,25 +104,28 @@ export function InvitationCard({
           </time>
 
           {(event.details.time || event.details.location || event.details.dressCode) ? (
-            <dl className="mt-5 w-full max-w-sm space-y-2 text-left text-sm sm:max-w-md sm:text-base">
-              {event.details.time ? (
-                <div className="flex gap-2">
-                  <dt className="shrink-0 font-serif text-forest">Horário:</dt>
-                  <dd className="text-ink-soft">{event.details.time}</dd>
-                </div>
-              ) : null}
-              {event.details.location ? (
-                <div className="flex gap-2">
-                  <dt className="shrink-0 font-serif text-forest">Local:</dt>
-                  <dd className="text-pretty leading-snug text-ink-soft">{event.details.location}</dd>
-                </div>
-              ) : null}
-              {event.details.dressCode ? (
-                <div className="flex gap-2">
-                  <dt className="shrink-0 font-serif text-forest">Traje:</dt>
-                  <dd className="text-ink-soft">{event.details.dressCode}</dd>
-                </div>
-              ) : null}
+            <dl className="mt-6 grid w-full grid-cols-3 divide-x divide-gold-soft/70">
+              <div className="flex flex-col items-center px-2 py-1 sm:px-4">
+                <Clock className="size-6 text-gold sm:size-7" strokeWidth={1.2} aria-hidden="true" />
+                <dt className="mt-2.5 font-serif text-sm text-forest sm:text-base">Horário</dt>
+                <dd className="mt-0.5 text-center text-xs leading-snug text-ink-soft sm:text-sm">
+                  {event.details.time ?? "A confirmar"}
+                </dd>
+              </div>
+              <div className="flex flex-col items-center px-2 py-1 sm:px-4">
+                <MapPin className="size-6 text-gold sm:size-7" strokeWidth={1.2} aria-hidden="true" />
+                <dt className="mt-2.5 font-serif text-sm text-forest sm:text-base">Local</dt>
+                <dd className="mt-0.5 text-pretty text-center text-xs leading-snug text-ink-soft sm:text-sm">
+                  {event.details.location ?? "Em breve"}
+                </dd>
+              </div>
+              <div className="flex flex-col items-center px-2 py-1 sm:px-4">
+                <HangerIcon className="size-6 text-gold sm:size-7" strokeWidth={1.2} />
+                <dt className="mt-2.5 font-serif text-sm text-forest sm:text-base">Traje</dt>
+                <dd className="mt-0.5 text-center text-xs leading-snug text-ink-soft sm:text-sm">
+                  {event.details.dressCode ?? "A confirmar"}
+                </dd>
+              </div>
             </dl>
           ) : (
             <p className="mt-2 text-sm text-ink-soft sm:text-base">{event.scheduleNote}</p>
