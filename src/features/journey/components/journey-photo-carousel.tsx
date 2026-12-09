@@ -21,7 +21,7 @@ function JourneyPhotoSlide({ photo, isDuplicate }: JourneyPhotoSlideProps) {
     <li aria-hidden={isDuplicate || undefined} className="shrink-0 pr-5 sm:pr-7">
       <figure className="flex flex-col items-center">
         <div
-          className="h-[20rem] max-w-[85vw] rounded-sm border border-gold-soft bg-paper p-1.5 shadow-[0_28px_50px_-30px_rgba(21,51,38,0.55)] sm:h-[24rem] lg:h-[28rem] 2xl:h-[32rem]"
+          className="h-[15.5rem] rounded-sm border border-gold-soft bg-paper p-1.5 shadow-[0_28px_50px_-30px_rgba(21,51,38,0.55)] sm:h-[24rem] lg:h-[28rem] 2xl:h-[32rem]"
           style={{ aspectRatio: `${photo.image.width} / ${photo.image.height}` }}
         >
           <div className="relative h-full w-full overflow-hidden rounded-[1px] bg-sage/40">
