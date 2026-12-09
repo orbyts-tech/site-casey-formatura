@@ -42,6 +42,24 @@ export function SaveTheDateCard({ graduate, event }: SaveTheDateCardProps) {
               <Heart className="mt-2 size-4 text-forest" strokeWidth={1.2} />
             </span>
 
+            <span className="mt-5 flex w-full flex-col items-center gap-1.5 border-t border-gold-soft/70 pt-4 font-serif text-sm text-ink-soft sm:text-base">
+              {event.details.time ? (
+                <span>
+                  <span className="text-forest">Horário:</span> {event.details.time}
+                </span>
+              ) : null}
+              {event.details.location ? (
+                <span className="text-pretty">
+                  <span className="text-forest">Local:</span> {event.details.location}
+                </span>
+              ) : null}
+              {event.details.dressCode ? (
+                <span>
+                  <span className="text-forest">Traje:</span> {event.details.dressCode}
+                </span>
+              ) : null}
+            </span>
+
             <BotanicalSprig className="absolute -bottom-3 left-0 w-16 rotate-[35deg] opacity-80 sm:left-4 sm:w-28" />
             <BotanicalSprig className="absolute -bottom-3 right-0 w-16 -rotate-[35deg] -scale-x-100 opacity-80 sm:right-4 sm:w-28" />
           </div>
