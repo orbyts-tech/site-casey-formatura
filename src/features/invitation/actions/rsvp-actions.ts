@@ -9,6 +9,7 @@ import { getCurrentInvitationRecord } from "../server/guest-invitation-session";
 
 const rsvpRequestSchema = z.discriminatedUnion("answer", [
   z.object({ answer: z.literal("deferred") }),
+  z.object({ answer: z.literal("declined") }),
   z.object({
     answer: z.literal("confirmed"),
     confirmedGuestNames: z.array(z.string().trim().min(1).max(60)).max(12),

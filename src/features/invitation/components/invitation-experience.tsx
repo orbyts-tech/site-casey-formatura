@@ -32,9 +32,11 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
     selectedGuestIds,
     hasJustConfirmed,
     hasJustDeferred,
+    hasJustDeclined,
     toggleGuest,
     confirmPresence,
     deferConfirmation,
+    declinePresence,
   } = useRsvpResponse({
     guests: invitation.guests,
     initialStatus: invitation.rsvpStatus,
@@ -98,9 +100,11 @@ export function InvitationExperience({ invitation }: InvitationExperienceProps) 
               selectedGuestIds={selectedGuestIds}
               hasJustConfirmed={hasJustConfirmed}
               hasJustDeferred={hasJustDeferred}
+              hasJustDeclined={hasJustDeclined}
               onToggleGuest={toggleGuest}
               onConfirmPresence={confirmPresence}
               onDeferConfirmation={deferConfirmation}
+              onDeclinePresence={declinePresence}
               className="z-20"
             />
           )}

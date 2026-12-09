@@ -17,6 +17,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
 export const RSVP_BADGES: Readonly<Record<InvitationRsvpStatus, BadgeDefinition>> = {
   confirmed: { label: "Confirmado", tone: "forest" },
   deferred: { label: "Confirmar depois", tone: "gold" },
+  declined: { label: "Não vai", tone: "muted" },
   pending: { label: "Aguardando", tone: "muted" },
 };
 

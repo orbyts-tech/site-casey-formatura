@@ -1,7 +1,7 @@
 export const GREETING_PREFIXES = ["Querida", "Querido", "Queridas", "Queridos", "Olá"] as const;
 export type GreetingPrefix = (typeof GREETING_PREFIXES)[number];
 
-export const INVITATION_RSVP_STATUSES = ["pending", "confirmed", "deferred"] as const;
+export const INVITATION_RSVP_STATUSES = ["pending", "confirmed", "deferred", "declined"] as const;
 export type InvitationRsvpStatus = (typeof INVITATION_RSVP_STATUSES)[number];
 export type InvitationRsvpAnswer = Exclude<InvitationRsvpStatus, "pending">;
 
@@ -78,6 +78,7 @@ export function canApplyRsvpAnswer(
 ): boolean {
   if (currentStatus === "confirmed" && answer === "deferred") return false;
   if (currentStatus === "deferred" && answer === "deferred") return false;
+  if (currentStatus === "declined" && answer === "declined") return false;
   return true;
 }
 
@@ -85,6 +86,7 @@ export interface RsvpSummary {
   readonly totalInvitations: number;
   readonly confirmedInvitations: number;
   readonly deferredInvitations: number;
+  readonly declinedInvitations: number;
   readonly pendingInvitations: number;
   readonly confirmedGuests: number;
   readonly openedInvitations: number;
@@ -98,6 +100,7 @@ export function summarizeRsvp(invitations: readonly InvitationRecord[]): RsvpSum
     totalInvitations: invitations.length,
     confirmedInvitations: countByStatus("confirmed"),
     deferredInvitations: countByStatus("deferred"),
+    declinedInvitations: countByStatus("declined"),
     pendingInvitations: countByStatus("pending"),
     confirmedGuests: invitations.reduce(
       (total, invitation) => total + resolveConfirmedGuestNames(invitation).length,

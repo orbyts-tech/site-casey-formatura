@@ -17,6 +17,7 @@ const FILTER_LABELS: Readonly<Record<InvitationStatusFilter, string>> = {
   all: "Todos",
   confirmed: "Confirmados",
   deferred: "Confirmar depois",
+  declined: "Não vão",
   pending: "Aguardando",
 };
 

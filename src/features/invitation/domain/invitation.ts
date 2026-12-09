@@ -17,7 +17,7 @@ export interface Invitation {
 
 export type InvitationPhase = "sealed" | "unsealing" | "letterRising" | "revealed";
 
-export type RsvpStatus = "pending" | "confirmed" | "deferred";
+export type RsvpStatus = "pending" | "confirmed" | "deferred" | "declined";
 
 export function formatGuestList(guests: readonly Guest[]): string {
   const names = guests.map((guest) => guest.fullName);

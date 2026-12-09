@@ -8,6 +8,7 @@ import {
 
 export type InvitationRsvpRequest =
   | { readonly answer: "deferred" }
+  | { readonly answer: "declined" }
   | { readonly answer: "confirmed"; readonly confirmedGuestNames: readonly string[] };
 
 function orderConfirmedGuests(
@@ -27,9 +28,9 @@ export async function respondToInvitation(
   const answer: InvitationRsvpAnswer = request.answer;
   if (!canApplyRsvpAnswer(invitation.rsvpStatus, answer)) return false;
 
-  if (request.answer === "deferred") {
+  if (request.answer === "deferred" || request.answer === "declined") {
     await repository.updateRsvpResponse(invitation.id, {
-      status: "deferred",
+      status: request.answer,
       confirmedGuestNames: [],
       respondedAt: now.toISOString(),
     });

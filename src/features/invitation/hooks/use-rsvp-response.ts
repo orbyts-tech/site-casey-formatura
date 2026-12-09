@@ -9,9 +9,11 @@ export interface RsvpResponse {
   readonly selectedGuestIds: ReadonlySet<string>;
   readonly hasJustConfirmed: boolean;
   readonly hasJustDeferred: boolean;
+  readonly hasJustDeclined: boolean;
   readonly toggleGuest: (guestId: string) => void;
   readonly confirmPresence: () => void;
   readonly deferConfirmation: () => void;
+  readonly declinePresence: () => void;
 }
 
 interface UseRsvpResponseOptions {
@@ -21,12 +23,14 @@ interface UseRsvpResponseOptions {
 
 type RsvpRequest =
   | { readonly answer: "deferred" }
+  | { readonly answer: "declined" }
   | { readonly answer: "confirmed"; readonly confirmedGuestNames: readonly string[] };
 
 export function useRsvpResponse({ guests, initialStatus }: UseRsvpResponseOptions): RsvpResponse {
   const [status, setStatus] = useState<RsvpStatus>(initialStatus);
   const [hasJustConfirmed, setHasJustConfirmed] = useState(false);
   const [hasJustDeferred, setHasJustDeferred] = useState(false);
+  const [hasJustDeclined, setHasJustDeclined] = useState(false);
   const [selectedGuestIds, setSelectedGuestIds] = useState<ReadonlySet<string>>(
     () => new Set(guests.filter((guest) => guest.isConfirmed).map((guest) => guest.id)),
   );
@@ -59,6 +63,7 @@ export function useRsvpResponse({ guests, initialStatus }: UseRsvpResponseOption
     const previousStatus = status;
 
     setHasJustDeferred(false);
+    setHasJustDeclined(false);
     setHasJustConfirmed(true);
     setStatus("confirmed");
 
@@ -73,6 +78,7 @@ export function useRsvpResponse({ guests, initialStatus }: UseRsvpResponseOption
     if (status === "confirmed" || hasJustDeferred) return;
 
     const previousStatus = status;
+    setHasJustDeclined(false);
     setHasJustDeferred(true);
     setStatus("deferred");
 
@@ -83,13 +89,34 @@ export function useRsvpResponse({ guests, initialStatus }: UseRsvpResponseOption
     });
   }, [hasJustDeferred, persistAnswer, status]);
 
+  const declinePresence = useCallback(() => {
+    if (hasJustDeclined) return;
+
+    const previousStatus = status;
+    const previousSelection = selectedGuestIds;
+    setHasJustConfirmed(false);
+    setHasJustDeferred(false);
+    setHasJustDeclined(true);
+    setSelectedGuestIds(new Set());
+    setStatus("declined");
+
+    void persistAnswer({ answer: "declined" }).then((isRecorded) => {
+      if (isRecorded) return;
+      setHasJustDeclined(false);
+      setSelectedGuestIds(previousSelection);
+      setStatus(previousStatus);
+    });
+  }, [hasJustDeclined, persistAnswer, selectedGuestIds, status]);
+
   return {
     status,
     selectedGuestIds,
     hasJustConfirmed,
     hasJustDeferred,
+    hasJustDeclined,
     toggleGuest,
     confirmPresence,
     deferConfirmation,
+    declinePresence,
   };
 }

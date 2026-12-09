@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CalendarClock, Check } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Guest, RsvpStatus } from "../domain/invitation";
 import { RSVP_SECTION_ID } from "../hooks/use-scroll-to-rsvp";
@@ -13,9 +13,11 @@ interface RsvpPanelProps {
   readonly selectedGuestIds: ReadonlySet<string>;
   readonly hasJustConfirmed: boolean;
   readonly hasJustDeferred: boolean;
+  readonly hasJustDeclined: boolean;
   readonly onToggleGuest: (guestId: string) => void;
   readonly onConfirmPresence: () => void;
   readonly onDeferConfirmation: () => void;
+  readonly onDeclinePresence: () => void;
 }
 
 const FEEDBACK_BY_STATUS: Record<Exclude<RsvpStatus, "pending">, { title: string; message: string }> = {
@@ -27,6 +29,10 @@ const FEEDBACK_BY_STATUS: Record<Exclude<RsvpStatus, "pending">, { title: string
     title: "Tudo bem!",
     message: "Você pode voltar a este convite e confirmar a presença quando quiser.",
   },
+  declined: {
+    title: "Sentiremos sua falta!",
+    message: "Obrigada por avisar. Se os planos mudarem, você pode voltar a este convite quando quiser.",
+  },
 };
 
 export function RsvpPanel({
@@ -35,15 +41,23 @@ export function RsvpPanel({
   selectedGuestIds,
   hasJustConfirmed,
   hasJustDeferred,
+  hasJustDeclined,
   onToggleGuest,
   onConfirmPresence,
   onDeferConfirmation,
+  onDeclinePresence,
 }: RsvpPanelProps) {
   const hasGuestChoices = guests.length > 0;
   const selectedCount = selectedGuestIds.size;
   const canConfirm = !hasGuestChoices || selectedCount > 0;
-  const shouldShowFeedback = hasJustConfirmed || hasJustDeferred;
-  const shouldShowForm = !shouldShowFeedback;
+  const feedbackKey: Exclude<RsvpStatus, "pending"> | null = hasJustConfirmed
+    ? "confirmed"
+    : hasJustDeferred
+      ? "deferred"
+      : hasJustDeclined
+        ? "declined"
+        : null;
+  const shouldShowForm = feedbackKey === null;
 
   return (
     <motion.section
@@ -113,6 +127,12 @@ export function RsvpPanel({
                 </p>
               )}
 
+              {status === "declined" && (
+                <p className="mt-4 text-sm text-ink-soft">
+                  Você informou que não conseguiria ir — se mudou de ideia, pode confirmar agora.
+                </p>
+              )}
+
               <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                 <Button
                   onClick={onConfirmPresence}
@@ -131,10 +151,21 @@ export function RsvpPanel({
                   </Button>
                 )}
               </div>
+
+              {status !== "declined" && (
+                <button
+                  type="button"
+                  onClick={onDeclinePresence}
+                  className="mt-4 inline-flex items-center justify-center gap-1.5 text-sm text-ink-soft underline-offset-4 transition-colors hover:text-forest hover:underline"
+                >
+                  <X className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  Não conseguirei comparecer
+                </button>
+              )}
             </motion.div>
           ) : (
             <motion.div
-              key={hasJustConfirmed ? "confirmed" : "deferred"}
+              key={feedbackKey}
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, ease: ELEGANT_EASE }}
@@ -143,12 +174,8 @@ export function RsvpPanel({
               <span className="flex size-11 items-center justify-center rounded-full bg-forest text-paper">
                 <Check className="size-5" strokeWidth={1.5} />
               </span>
-              <p className="mt-4 font-serif text-2xl text-forest">
-                {FEEDBACK_BY_STATUS[hasJustConfirmed ? "confirmed" : "deferred"].title}
-              </p>
-              <p className="mt-1 max-w-xs text-sm text-ink-soft">
-                {FEEDBACK_BY_STATUS[hasJustConfirmed ? "confirmed" : "deferred"].message}
-              </p>
+              <p className="mt-4 font-serif text-2xl text-forest">{FEEDBACK_BY_STATUS[feedbackKey].title}</p>
+              <p className="mt-1 max-w-xs text-sm text-ink-soft">{FEEDBACK_BY_STATUS[feedbackKey].message}</p>
             </motion.div>
           )}
         </AnimatePresence>

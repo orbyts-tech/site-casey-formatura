@@ -18,9 +18,11 @@ interface InvitationCardProps {
   readonly selectedGuestIds: ReadonlySet<string>;
   readonly hasJustConfirmed: boolean;
   readonly hasJustDeferred: boolean;
+  readonly hasJustDeclined: boolean;
   readonly onToggleGuest: (guestId: string) => void;
   readonly onConfirmPresence: () => void;
   readonly onDeferConfirmation: () => void;
+  readonly onDeclinePresence: () => void;
   readonly className?: string;
 }
 
@@ -41,9 +43,11 @@ export function InvitationCard({
   selectedGuestIds,
   hasJustConfirmed,
   hasJustDeferred,
+  hasJustDeclined,
   onToggleGuest,
   onConfirmPresence,
   onDeferConfirmation,
+  onDeclinePresence,
   className = "",
 }: InvitationCardProps) {
   const { graduate, event, greetingLine, guests } = invitation;
@@ -161,9 +165,11 @@ export function InvitationCard({
               selectedGuestIds={selectedGuestIds}
               hasJustConfirmed={hasJustConfirmed}
               hasJustDeferred={hasJustDeferred}
+              hasJustDeclined={hasJustDeclined}
               onToggleGuest={onToggleGuest}
               onConfirmPresence={onConfirmPresence}
               onDeferConfirmation={onDeferConfirmation}
+              onDeclinePresence={onDeclinePresence}
             />
           )}
         </AnimatePresence>
