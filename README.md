@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Pix dos presentes
+
+No ambiente do servidor (`.env.local` para desenvolvimento; variáveis da hospedagem em produção), configure `PIX_KEY` com uma chave Pix ativa no banco da Casey, `PIX_RECEIVER_NAME` e `PIX_RECEIVER_CITY` com os dados da recebedora. Para celular brasileiro, use `+55` seguido do DDD e do número. Use a chave, não um código Pix copia e cola gerado pelo banco.
+
+Após alterar a configuração em produção, publique novamente e gere um novo Pix no checkout. Cole o código no app do banco e verifique se ele mostra a recebedora e o valor esperado antes de confirmar. Os códigos já gerados não são atualizados.
+
+Para rodar os testes do gerador Pix, use `npm test` com Node.js 22.18 ou superior.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

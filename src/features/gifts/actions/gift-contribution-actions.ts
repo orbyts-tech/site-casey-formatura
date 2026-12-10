@@ -88,7 +88,7 @@ export async function createGiftContributionAction(input: unknown): Promise<Acti
 
     const qrCodeDataUrl = await QRCode.toDataURL(createdContribution.pixPayload, {
       errorCorrectionLevel: "M",
-      margin: 1,
+      margin: 4,
       width: 480,
       color: { dark: "#153326", light: "#fcfaf5" },
     });
