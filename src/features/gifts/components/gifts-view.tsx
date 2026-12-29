@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarCheck, Gift as GiftIcon, HelpCircle, QrCode } from "lucide-react";
+import { ArrowRight, CalendarCheck, Gift as GiftIcon, HelpCircle } from "lucide-react";
 import { BotanicalSprig } from "@/components/brand/botanical-sprig";
 import { Signature } from "@/components/brand/signature";
 import { WaxSeal } from "@/components/brand/wax-seal";
@@ -72,11 +72,11 @@ export function GiftsView({ graduateName, hasJustSavedDate }: GiftsViewProps) {
         <FadeIn shouldWaitForViewport className="mt-8 w-full">
           <div className="flex flex-col gap-3 border-y border-gold-soft/60 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-3">
-              <QrCode className="mt-0.5 size-5 shrink-0 text-gold" strokeWidth={1.3} />
+              <GiftIcon className="mt-0.5 size-5 shrink-0 text-gold" strokeWidth={1.3} />
               <span>
-                <span className="block font-serif text-base text-forest">Pix com QR Code ou copia e cola</span>
+                <span className="block font-serif text-base text-forest">Pix com o CPF da {graduateName}</span>
                 <span className="block text-xs text-ink-soft sm:text-sm">
-                  O valor vai direto para a conta da {graduateName}, sem intermediários.
+                  Copie o CPF, entre no seu banco e faça o Pix para a chave correta.
                 </span>
               </span>
             </p>
@@ -92,8 +92,9 @@ export function GiftsView({ graduateName, hasJustSavedDate }: GiftsViewProps) {
             icon={<HelpCircle className="size-5 shrink-0 text-gold" strokeWidth={1.3} />}
           >
             Os presentes são simbólicos: você escolhe um ou mais itens, informa seu nome e, se quiser, deixa
-            uma mensagem. Em seguida, geramos um Pix com o valor exato para a {graduateName}. Nenhum produto é
-            enviado — o carinho vira apoio para essa nova fase.
+            uma mensagem. Em seguida, copie o CPF da {graduateName}, abra o aplicativo do seu banco e faça um
+            Pix para essa chave, no valor do presente. Nenhum produto é enviado — o carinho vira apoio para
+            essa nova fase.
           </AccordionItem>
         </FadeIn>
 

@@ -165,7 +165,7 @@ export function AdminOverview({ graduateName, invitations, contributions, active
         <AdminSurface>
           <SectionTitle title="Últimos presentes" href={ADMIN_ROUTES.contributions} linkLabel="Ver recebidos" />
           {recentContributions.length === 0 ? (
-            <EmptyState title="Nenhum presente ainda" description="Quando alguém gerar um Pix de presente, você vê aqui." />
+            <EmptyState title="Nenhum presente ainda" description="Quando alguém iniciar um presente, você vê aqui." />
           ) : (
             <ul className="mt-3 divide-y divide-gold-soft/40 px-5 pb-3 sm:px-6">
               {recentContributions.map((contribution) => (

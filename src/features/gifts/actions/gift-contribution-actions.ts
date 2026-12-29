@@ -1,6 +1,5 @@
 "use server";
 
-import QRCode from "qrcode";
 import { z } from "zod";
 import { getCurrentInvitationRecord } from "@/features/invitation/server/guest-invitation-session";
 import { getClientIp } from "@/infrastructure/security/client-ip";
@@ -16,8 +15,8 @@ import { getPixReceiver } from "../infrastructure/gifts-server-config";
 
 export interface PixCheckout {
   readonly contributionId: string;
-  readonly pixPayload: string;
-  readonly qrCodeDataUrl: string;
+  readonly pixCpf: string;
+  readonly pixCpfFormatted: string;
   readonly totalInCents: number;
   readonly receiverName: string;
 }
@@ -49,7 +48,7 @@ const createGiftContributionSchema = z.object({
 
 const contributionIdSchema = z.uuid();
 
-const GENERIC_ERROR_MESSAGE = "Não foi possível gerar o Pix agora. Tente novamente em instantes.";
+const GENERIC_ERROR_MESSAGE = "Não foi possível preparar o Pix agora. Tente novamente em instantes.";
 
 export async function createGiftContributionAction(input: unknown): Promise<ActionResult<PixCheckout>> {
   if (!(await isWithinRateLimit(RATE_LIMIT_POLICIES.giftContribution, await getClientIp()))) {
@@ -86,14 +85,7 @@ export async function createGiftContributionAction(input: unknown): Promise<Acti
       },
     );
 
-    const qrCodeDataUrl = await QRCode.toDataURL(createdContribution.pixPayload, {
-      errorCorrectionLevel: "M",
-      margin: 4,
-      width: 480,
-      color: { dark: "#153326", light: "#fcfaf5" },
-    });
-
-    return { isSuccess: true, data: { ...createdContribution, qrCodeDataUrl } };
+    return { isSuccess: true, data: createdContribution };
   } catch (error) {
     if (error instanceof EmptyGiftCartError) {
       return { isSuccess: false, errorMessage: "Sua sacola está vazia. Escolha um presente para continuar." };

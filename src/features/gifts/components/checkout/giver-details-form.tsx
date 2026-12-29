@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { LoaderCircle, QrCode } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextArea, TextInput } from "@/components/ui/text-field";
 import type { GiverDetails } from "../../hooks/use-gift-checkout";
@@ -76,19 +76,13 @@ export function GiverDetailsForm({
       <Button
         type="submit"
         disabled={isSubmitting}
-        leadingIcon={
-          isSubmitting ? (
-            <LoaderCircle className="size-5 animate-spin" strokeWidth={1.3} />
-          ) : (
-            <QrCode className="size-5" strokeWidth={1.3} />
-          )
-        }
+        leadingIcon={isSubmitting ? <LoaderCircle className="size-5 animate-spin" strokeWidth={1.3} /> : undefined}
         className="w-full"
       >
-        {isSubmitting ? "Gerando seu Pix…" : `Gerar Pix de ${totalLabel}`}
+        {isSubmitting ? "Preparando o Pix…" : `Continuar para o Pix de ${totalLabel}`}
       </Button>
       <p className="-mt-2 text-center text-xs text-ink-soft">
-        Você verá um QR Code e o código Pix copia e cola com o valor exato.
+        Na próxima tela você copia o CPF da {graduateName} e faz o Pix no aplicativo do seu banco.
       </p>
     </form>
   );

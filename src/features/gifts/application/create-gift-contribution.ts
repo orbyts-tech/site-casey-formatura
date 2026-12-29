@@ -6,7 +6,7 @@ import {
   type NewGiftContribution,
   type PixReceiver,
 } from "../domain/gift-contribution";
-import { buildStaticPixPayload } from "../domain/pix-br-code";
+import { formatCpf, normalizeCpfPixKey } from "../domain/pix-cpf";
 
 export interface CreateGiftContributionRequest {
   readonly giverName: string;
@@ -24,7 +24,8 @@ export interface CreateGiftContributionDependencies {
 
 export interface CreatedGiftContribution {
   readonly contributionId: string;
-  readonly pixPayload: string;
+  readonly pixCpf: string;
+  readonly pixCpfFormatted: string;
   readonly totalInCents: number;
   readonly receiverName: string;
 }
@@ -39,6 +40,11 @@ export async function createGiftContribution(
 ): Promise<CreatedGiftContribution> {
   const pricedCart = priceCart(request.lines, catalog);
   if (pricedCart.lines.length === 0) throw new EmptyGiftCartError();
+
+  const pixCpf = normalizeCpfPixKey(pixReceiver.pixKey);
+  if (!pixCpf) {
+    throw new Error("PIX_KEY inválida. Configure o CPF da recebedora.");
+  }
 
   const contributionId = generateId();
   const pixTransactionId = toPixTransactionId(contributionId);
@@ -58,18 +64,12 @@ export async function createGiftContribution(
     invitationId: request.invitationId,
   };
 
-  const pixPayload = buildStaticPixPayload({
-    ...pixReceiver,
-    amountInCents: pricedCart.totalInCents,
-    transactionId: pixTransactionId,
-    description: "Presente formatura Casey",
-  });
-
   await repository.create(contribution);
 
   return {
     contributionId,
-    pixPayload,
+    pixCpf,
+    pixCpfFormatted: formatCpf(pixCpf),
     totalInCents: pricedCart.totalInCents,
     receiverName: pixReceiver.receiverName,
   };

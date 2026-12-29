@@ -22,11 +22,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Pix dos presentes
 
-No ambiente do servidor (`.env.local` para desenvolvimento; variáveis da hospedagem em produção), configure `PIX_KEY` com uma chave Pix ativa no banco da Casey, `PIX_RECEIVER_NAME` e `PIX_RECEIVER_CITY` com os dados da recebedora. Para celular brasileiro, use `+55` seguido do DDD e do número. Use a chave, não um código Pix copia e cola gerado pelo banco.
+No ambiente do servidor (`.env.local` para desenvolvimento; variáveis da hospedagem em produção), configure `PIX_KEY` com o CPF da Casey, `PIX_RECEIVER_NAME` e `PIX_RECEIVER_CITY` com os dados da recebedora. No checkout, o convidado copia esse CPF e faz o Pix manualmente no aplicativo do banco.
 
-Após alterar a configuração em produção, publique novamente e gere um novo Pix no checkout. Cole o código no app do banco e verifique se ele mostra a recebedora e o valor esperado antes de confirmar. Os códigos já gerados não são atualizados.
-
-Para rodar os testes do gerador Pix, use `npm test` com Node.js 22.18 ou superior.
+Após alterar a configuração em produção, publique novamente e confira se o CPF aparece certo na tela de pagamento.
 
 ## Learn More
 

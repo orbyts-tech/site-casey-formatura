@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowLeft, Check, Copy, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
@@ -14,36 +13,30 @@ interface PixPaymentPanelProps {
   readonly onReturnToDetails: () => void;
 }
 
-const PAYMENT_STEPS = [
-  "Abra o app do seu banco e escolha pagar com Pix.",
-  "Escaneie o QR Code ou cole o código copia e cola.",
-  "Confira o valor e o nome da recebedora antes de confirmar.",
-] as const;
-
 export function PixPaymentPanel({ pixCheckout, isConfirming, onConfirmPixSent, onReturnToDetails }: PixPaymentPanelProps) {
   const { copyStatus, copyText } = useCopyToClipboard();
+  const totalLabel = formatCentsAsBrl(pixCheckout.totalInCents);
+
+  const paymentSteps = [
+    "Copie o CPF da Casey no botão acima.",
+    "Abra o aplicativo do seu banco e escolha pagar com Pix.",
+    "Selecione a chave do tipo CPF e cole o número copiado.",
+    `Confira se o nome da recebedora é ${pixCheckout.receiverName}, informe o valor de ${totalLabel} e confirme o Pix.`,
+  ] as const;
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-serif text-2xl text-forest sm:text-3xl">Pague com Pix</h2>
-        <p className="mt-1 text-sm text-ink-soft">O valor já está preenchido no código.</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          Copie o CPF, entre no seu banco e faça o Pix para essa chave.
+        </p>
       </div>
 
-      <div className="flex flex-col items-center gap-5 bg-paper p-2 shadow-[0_24px_50px_-30px_rgba(21,51,38,0.45)] sm:flex-row sm:items-center">
-        <div className="border border-gold-soft/70 p-3">
-          <Image
-            src={pixCheckout.qrCodeDataUrl}
-            alt={`QR Code Pix de ${formatCentsAsBrl(pixCheckout.totalInCents)}`}
-            width={224}
-            height={224}
-            unoptimized
-            className="size-52 sm:size-56"
-          />
-        </div>
-        <div className="flex flex-col items-center gap-1 pb-4 text-center sm:items-start sm:pb-0 sm:pr-4 sm:text-left">
-          <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Valor</p>
-          <p className="font-serif text-4xl text-forest">{formatCentsAsBrl(pixCheckout.totalInCents)}</p>
+      <div className="flex flex-col gap-4 bg-paper p-5 shadow-[0_24px_50px_-30px_rgba(21,51,38,0.45)] sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Valor do presente</p>
+          <p className="mt-1 font-serif text-4xl text-forest">{totalLabel}</p>
           <p className="mt-2 text-sm text-ink-soft">
             Para: <span className="font-serif text-base text-forest">{pixCheckout.receiverName}</span>
           </p>
@@ -51,20 +44,27 @@ export function PixPaymentPanel({ pixCheckout, isConfirming, onConfirmPixSent, o
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="pix-copy-paste" className="font-serif text-base text-forest">
-          Pix copia e cola
+        <label htmlFor="pix-cpf" className="font-serif text-base text-forest">
+          CPF da Casey
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
-            id="pix-copy-paste"
+            id="pix-cpf"
             readOnly
-            value={pixCheckout.pixPayload}
+            value={pixCheckout.pixCpfFormatted}
             onFocus={(focusEvent) => focusEvent.currentTarget.select()}
-            className="min-w-0 flex-1 truncate rounded-md border border-gold-soft bg-paper px-4 py-3 font-mono text-xs text-ink-soft focus:border-forest focus:outline-none"
+            className="min-w-0 flex-1 rounded-md border border-gold-soft bg-paper px-4 py-3 text-center font-serif text-xl tracking-[0.12em] text-forest focus:border-forest focus:outline-none sm:text-left"
           />
           <Button
             variant="secondary"
-            onClick={() => copyText(pixCheckout.pixPayload)}
+            onClick={async () => {
+              await copyText(pixCheckout.pixCpf);
+              const cpfInput = document.getElementById("pix-cpf");
+              if (cpfInput instanceof HTMLInputElement) {
+                cpfInput.focus();
+                cpfInput.select();
+              }
+            }}
             leadingIcon={
               copyStatus === "copied" ? (
                 <Check className="size-4" strokeWidth={1.6} />
@@ -74,16 +74,16 @@ export function PixPaymentPanel({ pixCheckout, isConfirming, onConfirmPixSent, o
             }
             className="sm:min-w-44"
           >
-            {copyStatus === "copied" ? "Código copiado!" : "Copiar código"}
+            {copyStatus === "copied" ? "CPF copiado!" : "Copiar CPF"}
           </Button>
         </div>
         {copyStatus === "failed" && (
-          <p className="text-sm text-red-700">Não foi possível copiar. Selecione o código e copie manualmente.</p>
+          <p className="text-sm text-red-700">Não foi possível copiar. Selecione o CPF e copie manualmente.</p>
         )}
       </div>
 
       <ol className="flex flex-col gap-3 border-y border-gold-soft/60 py-5">
-        {PAYMENT_STEPS.map((paymentStep, index) => (
+        {paymentSteps.map((paymentStep, index) => (
           <li key={paymentStep} className="flex items-start gap-3 text-sm text-ink">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sage font-serif text-sm text-forest">
               {index + 1}
