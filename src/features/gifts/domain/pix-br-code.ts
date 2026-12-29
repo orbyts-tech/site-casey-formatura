@@ -9,9 +9,32 @@ export interface StaticPixPayloadInput {
 
 const PIX_GUI = "br.gov.bcb.pix";
 const MAX_FIELD_LENGTH = 99;
+const FIELD_HEADER_LENGTH = 4;
+const MAX_PIX_KEY_LENGTH = MAX_FIELD_LENGTH - FIELD_HEADER_LENGTH * 2 - PIX_GUI.length;
+const MAX_DESCRIPTION_LENGTH = 40;
 const MAX_RECEIVER_NAME_LENGTH = 25;
 const MAX_RECEIVER_CITY_LENGTH = 15;
 const MAX_TRANSACTION_ID_LENGTH = 25;
+const LEGACY_EXAMPLE_PIX_KEY = "casey@exemplo.com";
+
+const PIX_KEY_PATTERNS = [
+  /^\d{11}$/,
+  /^[A-Z0-9]{12}\d{2}$/,
+  /^\+[1-9]\d{1,14}$/,
+  /^[a-z0-9.!#$'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/,
+  /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,
+];
+
+function normalizePixKey(rawKey: string): string {
+  const key = rawKey.trim();
+  if (/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(key)) return key.replace(/[.-]/g, "");
+  if (/^(?:[a-z\d]{12}\d{2}|[a-z\d]{2}\.[a-z\d]{3}\.[a-z\d]{3}\/[a-z\d]{4}-\d{2})$/i.test(key)) {
+    return key.replace(/[./-]/g, "").toUpperCase();
+  }
+  if (/^\(\d{2}\) *\d{4,5}-?\d{4}$/.test(key)) return `+55${key.replace(/\D/g, "")}`;
+  if (/^\+\d[\d ()-]*$/.test(key)) return `+${key.replace(/\D/g, "")}`;
+  return key.toLowerCase();
+}
 
 function toBrCodeSafeText(text: string, maxLength: number): string {
   return text
@@ -19,7 +42,8 @@ function toBrCodeSafeText(text: string, maxLength: number): string {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9 .,@+\-_]/g, "")
     .trim()
-    .slice(0, maxLength);
+    .slice(0, maxLength)
+    .trimEnd();
 }
 
 function formatField(fieldId: string, value: string): string {
@@ -48,13 +72,24 @@ export function buildStaticPixPayload(input: StaticPixPayloadInput): string {
 
   const transactionId =
     input.transactionId.replace(/[^a-zA-Z0-9]/g, "").slice(0, MAX_TRANSACTION_ID_LENGTH) || "***";
-  const description = input.description ? toBrCodeSafeText(input.description, 40) : "";
 
-  const merchantAccountInformation = [
-    formatField("00", PIX_GUI),
-    formatField("01", input.pixKey.trim()),
-    description ? formatField("02", description) : "",
-  ].join("");
+  const pixKey = normalizePixKey(input.pixKey);
+  const hasValidKeyFormat = pixKey.length <= MAX_PIX_KEY_LENGTH && PIX_KEY_PATTERNS.some((pattern) => pattern.test(pixKey));
+  if (!hasValidKeyFormat || pixKey === LEGACY_EXAMPLE_PIX_KEY) {
+    throw new Error("PIX_KEY inválida. Configure uma chave registrada no banco da recebedora.");
+  }
+
+  const receiverName = toBrCodeSafeText(input.receiverName, MAX_RECEIVER_NAME_LENGTH);
+  const receiverCity = toBrCodeSafeText(input.receiverCity, MAX_RECEIVER_CITY_LENGTH);
+  if (!receiverName) throw new Error("PIX_RECEIVER_NAME não contém caracteres aceitos no BR Code.");
+  if (!receiverCity) throw new Error("PIX_RECEIVER_CITY não contém caracteres aceitos no BR Code.");
+
+  const requiredMerchantFields = formatField("00", PIX_GUI) + formatField("01", pixKey);
+  const descriptionSpace = MAX_FIELD_LENGTH - requiredMerchantFields.length - FIELD_HEADER_LENGTH;
+  const description = descriptionSpace > 0
+    ? toBrCodeSafeText(input.description ?? "", Math.min(descriptionSpace, MAX_DESCRIPTION_LENGTH))
+    : "";
+  const merchantAccountInformation = requiredMerchantFields + (description ? formatField("02", description) : "");
 
   const payloadWithoutCrc = [
     formatField("00", "01"),
@@ -63,8 +98,8 @@ export function buildStaticPixPayload(input: StaticPixPayloadInput): string {
     formatField("53", "986"),
     formatField("54", (input.amountInCents / 100).toFixed(2)),
     formatField("58", "BR"),
-    formatField("59", toBrCodeSafeText(input.receiverName, MAX_RECEIVER_NAME_LENGTH)),
-    formatField("60", toBrCodeSafeText(input.receiverCity, MAX_RECEIVER_CITY_LENGTH)),
+    formatField("59", receiverName),
+    formatField("60", receiverCity),
     formatField("62", formatField("05", transactionId)),
     "6304",
   ].join("");
